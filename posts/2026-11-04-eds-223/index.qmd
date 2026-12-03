@@ -3,6 +3,7 @@ title: "Texas' Extreme Winter of 2021 - Identifying the Impacts of Extreme Weath
 description: "Identify the impacts of these series of extreme winter storms by estimating the number of homes in the Houston metropolitan area that lost power and investigate whether not these impacts were disproportionately felt."
 date: 12-02-2026
 categories: [Quarto, R, MEDS, Geospatial, Storms]
+image: ../../images/106841197-1613519883796-gettyimages-1231205316-winterstormtexas212.jpeg
 bibliography: refrences.bib
 draft: false #post on website 
 ---
@@ -69,11 +70,11 @@ Below is a SQL query argument when reading in buildings geopackage: `"SELECT * F
 h08v05_0207<- rast(here::here('posts/2026-11-04-eds-223/data/VNP46A1/VNP46A1.A2021038.h08v05.001.2021039064328.tif')) #tile h08v05
 h08v06_0207<- rast(here::here('posts/2026-11-04-eds-223/data/VNP46A1/VNP46A1.A2021038.h08v06.001.2021039064329.tif')) #tile h08v06
 
-# # NASA VIIRS data 2021-02-16.
+# NASA VIIRS data 2021-02-16.
 h08v05_0216<- rast(here::here('posts/2026-11-04-eds-223/data/VNP46A1/VNP46A1.A2021047.h08v05.001.2021048091106.tif')) #tile h08v05
 h08v06_0216<- rast(here::here('posts/2026-11-04-eds-223/data/VNP46A1/VNP46A1.A2021047.h08v06.001.2021048091105.tif')) #tile h08v06
 
-# upload prepared a Geopackages 
+# Upload prepared a Geopackages 
 roads <- read_sf(here::here('posts/2026-11-04-eds-223/data/gis_osm_roads_free_1.gpkg'), query = "SELECT * FROM gis_osm_roads_free_1 WHERE fclass='motorway'")
 buildings <- read_sf(here::here('posts/2026-11-04-eds-223/data/gis_osm_buildings_a_free_1.gpkg'), query ="SELECT *
 FROM gis_osm_buildings_a_free_1 WHERE (type IS NULL AND name IS NULL)")
@@ -248,7 +249,7 @@ Based on my analysis, More than 157,000 homes in Houston that lost power.
 
 The University of Houston, Hobby school of Public Affairs group of investigators and researches put published their findings that was conducted an online survey of residents 18 and older called "[The Effects of the Winter Storm of 2021 in Harris County".](https://www.uh.edu/hobby/winter2021/harriswinter.pdf)
 
-In their published findings they identified One-quarter (26%) of those Harris County residents who lost power left their home. local relative’s home (52%) followed by a local friend’s home (18%) and a local hotel or motel (14%). Only 2% of the 26% went out of state or abroad to escape the adverse conditions.
+In their published findings they identified One-quarter (26%) of those Harris County residents who lost power left their home. local relative’s home (52%) followed by a local friend’s home (18%) and a local hotel or motel (14%). Only 2% went out of state or abroad to escape the adverse conditions.
 
 Most of Harris County residents lost electrical power at some point during the winter storm, that is significantly higher than that found in the other counties within the Texas electrical grid. This survey was very well thought out as it even included how residents feel about policies that could help for future events: alternative energy sources, upgrading/"winterizing" current infastructure, and keeping energy companies responsible for their actions.
 

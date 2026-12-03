@@ -7,7 +7,7 @@ bibliography: refrences.bib
 citation: 
     url: https://karlavramos.github.io/posts/2026-04-test-blog/
 image: /Users/karlaramos/Desktop/random/the-everygirl-coastal-grandma-tech-26-desktop-2.png
-draft: false #post on website 
+draft: true #post on website 
 ---
 
 Here is where your blog posts content begins....

@@ -6,7 +6,10 @@ title-block-banner: true
 
 # Author info applied to all posts ----
 author:
-     name: Karla V. Ramos 
-     url: https://karlavramos.github.io
-     affiliation: Master of Environmental Data Science @ The bren school
-     affiliation-url: https://ucsb-meds.github.io/
+  - name: Karla V. Ramos
+    url: https://eowen19.github.io
+    affliation: Master of Environmental Data Science Program at the Bren School
+    affliation-url: https://ucsb-meds.github.io
+
+#Add code folds to every post
+code-fold: true

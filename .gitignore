@@ -1,2 +1,6 @@
 /.quarto/
 **/*.quarto_ipynb
+
+#data 
+/Users/karlaramos/Desktop/Git/GitWebsite/karlavramos.github.io/posts/2026-11-04-eds-223/data
+/Users/karlaramos/Desktop/Git/GitWebsite/karlavramos.github.io/posts/2026-11-04-eds-220/data

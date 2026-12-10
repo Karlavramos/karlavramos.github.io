@@ -7,18 +7,27 @@ image: ../../images/106841197-1613519883796-gettyimages-1231205316-winterstormte
 bibliography: refrences.bib
 draft: false #post on website 
 ---
+![Night lights over Houston, February 2021.](images/20210216-HoustonDNB.gif){width="80%" fig-align="center"}
+
+*Source: [https://www.nesdis.noaa.gov/news/noaa-20-views-power-outages-across-texas]*
 
 # About
 
-**Purpose:** Identify the impacts of these series of extreme winter storms by estimating the number of homes in the Houston metropolitan area that lost power and investigate whether not these impacts were disproportionately felt. Analysis is based on remotely-sensed night lights data, acquired from the [Visible Infrared Imaging Radiometer Suite (VIIRS)](https://en.wikipedia.org/wiki/Visible_Infrared_Imaging_Radiometer_Suite) onboard the Suomi satellite. In particular, VNP46A1 is used to detect differences in night lights before and after the storm to identify areas that lost electric power. To determine the number of homes that lost power, spatially joining these areas with [OpenStreetMap](https://www.openstreetmap.org/#map=4/38.01/-95.84) data on buildings and roads.
+**Purpose:** 
+In February 2021, a winter storm brought historically low temperatures, snow, and ice to many states in the continental US. Texas felt the impact with greater force as the storm overtook the entire state. Texas power-generating plant operators used rolling blackouts to mitigate the collapse of the power grid. At the peak of the power grid issues, millions of Texans were left in the dark, cold, and lacking vital resources. The storm was the catalyst for bursting water pipes, impacts on many wildlife species, and storm-related injuries.
+
+In this analysis, I use remotely sensed night lights data from the Visible Infrared Imaging Radiometer Suite (VIIRS) to map changes in night light intensity before and after the storm and identify areas that lost power. To estimate how many homes were affected, I combine these results with building and road data from OpenStreetMap.
+
+This analysis offers a data-driven look at where the blackouts hit and how widespread they were.
+
 
 **Highlights:**
 
-- A set of maps comparing night light intensities before and after the first two storms
+- Creating a set of maps comparing night light intensities before and after the first two storms.
 
-- Identifying locations that experienced a blackout by creating a mask
+- Identifying locations that experienced a blackout by creating a mask.
 
-- A map of the homes in Houston that lost power
+- Create a map of the homes in Houston that lost power.
 
 - An estimate of the number of homes in Houston that lost power by combining the locations of homes and blackouts.
 
@@ -28,17 +37,19 @@ draft: false #post on website
 
 Use NASA’s Worldview to explore the data around the day of the storm. There are several days with too much cloud cover to be useful, but 2021-02-07 and 2021-02-16 provide two clear, contrasting images to visualize the extent of the power outage in Texas.
 
-VIIRS data is distributed through [NASA’s Level-1 and Atmospheric Archive & Distribution System Distributed Active Archive Center (LAADS DAAC)](https://ladsweb.modaps.eosdis.nasa.gov/). Many NASA Earth data products are distributed in 10x10 degree tiles in sinusoidal equal-area projection. Tiles are identified by their horizontal and vertical position in the grid. Houston lies on the border of tiles h08v05 and h08v06. We therefore need to download two tiles per date.
+VIIRS data is distributed through [NASA’s Level-1 and Atmospheric Archive & Distribution System Distributed Active Archive Center (LAADS DAAC)](https://ladsweb.modaps.eosdis.nasa.gov/). Many NASA Earth data products are distributed in 10x10 degree tiles in sinusoidal equal-area projection. Tiles are identified by their horizontal and vertical position in the grid. Houston lies on the border of tiles h08v05 and h08v06. Therefore I need to download two tiles per date.
 
 ### Roads
 
-Typically highways account for a large portion of the night lights observable from space (see [Google’s Earth at Night](https://earth.google.com/web/data=MkEKPwo9CiExMzY2MmI4dER6am1uT1I3RFFnUUxaSlJPbDl5SFF2X3YSFgoUMDAwNjEzMUVFNjJCOTgwOUJCQkQgAQ)). To minimize falsely identifying areas with reduced traffic as areas without power, we will ignore areas near highways.
+Typically highways account for a large portion of the night lights observable from space (see [Google’s Earth at Night](https://earth.google.com/web/data=MkEKPwo9CiExMzY2MmI4dER6am1uT1I3RFFnUUxaSlJPbDl5SFF2X3YSFgoUMDAwNjEzMUVFNjJCOTgwOUJCQkQgAQ)). To minimize falsely identifying areas with reduced traffic as areas without power, I will ignore areas near highways.
 
 [OpenStreetMap (OSM)](https://planet.openstreetmap.org/) is a collaborative project which creates publicly available geographic data of the world. Ingesting this data into a database where it can be sub-setted and processed is a large undertaking. Fortunately, third party companies redistribute OSM data. We used [Geofabrik’s download sites](https://download.geofabrik.de/) to retrieve a shapefile of all highways in Texas and prepared a Geopackage (.gpkg file) containing just the subset of roads that intersect the Houston metropolitan area.
 
 ### Houses
 
-We can also obtain building data from OpenStreetMap. We again downloaded from Geofabrick and prepared a GeoPackage containing only houses in the Houston metropolitan area.
+I obtained vector data for buildings from OpenStreetMap, downloaded from Geofabrick and prepared a GeoPackage containing only houses in the Houston metropolitan area.
+
+# Data & Methods
 
 ## Libraries
 
@@ -57,7 +68,7 @@ library(gt)
 
 ## Data Details & Processing
 
-To avoid reading in data not needed for this analysis, we will take advantage of `st_read`’s ability to subset using a SQL query.
+To avoid reading in data not needed for this analysis, I will take advantage of `st_read`’s ability to subset using a SQL query.
 
 Below is a SQL query argument when reading in roads geopackage:
 
@@ -111,9 +122,10 @@ cat("Tile 05 vs Tile 06 (02-16-2021): ", same.crs(h08v05_0216,h08v06_0216), "\n"
 
 ## Data Merging
 
-As mentioned above, Houston lies on the border of two tiles. You will need to combine these two tiles together to get one raster for each date (2021-02-07 and 2021-02-16).
+Houston lies on the border of two tiles, I will combine two tiles together to get one raster for each date (2021-02-07 and 2021-02-16).
 
 ```{r}
+#| code-fold: true
 # Merge tiles together to get one raster for each date (2021-02-07 and 2021-02-16)
 VIIRS_07<- (merge(h08v05_0207, h08v06_0207)) 
 VIIRS_16<- (merge(h08v05_0216, h08v06_0216)) 
@@ -121,9 +133,10 @@ VIIRS_16<- (merge(h08v05_0216, h08v06_0216))
 
 ## Compare Pre and Post Storm
 
-To compare the light intensities before and after the first two storms, an extent of Houston is created. Once both maps are created arrange them together to get compare side by side using `tmap_arange()`.
+To compare the light intensities before and after the first two storms, an extent of Houston is created. Once both maps are created I arranged them together to get compare side by side using `tmap_arange()`.
 
 ```{r}
+#| code-fold: true
 # Create the extent of Houston
 houston_ext <- ext(-96.5, -94.5, 29, 30.5)
 
@@ -133,17 +146,21 @@ post_storm <- crop(VIIRS_16,houston_ext)
 
 # Create a set of maps comparing night light intensities before and after the first two storms
 
-m_pre  <- tm_shape(pre_storm)+ 
-  tm_raster(col.scale = tm_scale_continuous_log1p(values=c('black', 'white')),
-            col.legend = tm_legend(show = FALSE)) + tm_title("Pre-storm: 02-07-2021") 
+m_pre <- tm_shape(pre_storm) +
+  tm_raster(col.scale = tm_scale_continuous_log1p(values = c("#000814", "#003566", "#48cae4", "#ffffff")),
+            col.legend = tm_legend(title = "Night light intensity")) +
+  tm_title("Pre-storm: 02-07-2021") +
+  tm_scalebar(position = c("left", "bottom")) +
+  tm_compass(color.dark = "white", text.color = "white")
 
-m_post <- tm_shape(post_storm) + 
-  tm_raster(col.scale = tm_scale_continuous_log1p(values=c('black', 'white')),
-            col.legend = tm_legend(show = FALSE)) + tm_title("Post-storm: 02-16-2021")
+m_post <- tm_shape(post_storm) +
+  tm_raster(col.scale = tm_scale_continuous_log1p(values = c("#000814", "#003566", "#48cae4", "#ffffff")),
+            col.legend = tm_legend(title = "Night light intensity")) +
+  tm_title("Post-storm: 02-16-2021") +
+  tm_scalebar(position = c("left", "bottom")) +
+  tm_compass(color.dark = "white", text.color = "white")
 
 tmap_arrange(m_pre, m_post, ncol = 2)
-
-storm_combined <- c(pre_storm, post_storm)
 
 ```
 
@@ -155,13 +172,14 @@ Tracking the spatial and temporal trajectories of post-disaster infrastructure i
 
 ## Create Mask
 
-To identify places that experienced a blackout, a “mask” is needed to indicates for each cell whether or not it experienced a blackout. Reclassify the difference raster, assuming that any location that experienced a drop of more than 200 nW cm-2sr-1 experienced a blackout and assign NA to all locations that experienced a drop of less than 200 nW cm-2sr-1 change.
+To identify places that experienced a blackout, I created a “mask” to indicates for each cell whether or not it experienced a blackout. I Reclassified the difference raster, assuming that any location that experienced a drop of more than 200 nW cm-2sr-1 experienced a blackout and assign NA to all locations that experienced a drop of less than 200 nW cm-2sr-1 change.
 
-Crop (spatially subset) the blackout mask to the Houston area as defined by the following coordinates: (-96.5, 29), (-96.5, 30.5), (-94.5, 30.5), (-94.5, 29)
+I cropped (spatially subset) the blackout mask to the Houston area as defined by the following coordinates: (-96.5, 29), (-96.5, 30.5), (-94.5, 30.5), (-94.5, 29)
 
-Re-project the cropped blackout dataset to EPSG:3083 (NAD83 / Texas Centric Albers Equal Area)
+TIP: Double check to check CRS! I re-projected the cropped blackout dataset to EPSG:3083 (NAD83 / Texas Centric Albers Equal Area) after double checking.
 
 ```{r}
+#| code-fold: true
 # Raster algebra to find light intensitie difference
 light_differ <- pre_storm - post_storm
 
@@ -190,9 +208,10 @@ houston_blackout <- blackout_mask |>
 
 ## Exclude highways from the cropped blackout mask
 
-Highways may have experienced changes in their night light intensities that are unrelated to the storm. Therefore, in this analysis any locations within 200 meters of all highways in the Houston area is excluded.
-
 ```{r}
+#| code-fold: true
+#| message: false
+#| warning: false
 # Transforming to EPSG:3083 (NAD83 / Texas Centric Albers Equal Area)
 highways <- st_transform(roads, crs = 3083)
 
@@ -205,35 +224,44 @@ highways_buffer <- highways |>
 blackout_no_highways <- st_difference(houston_blackout, highways_buffer)
 ```
 
-Visualize the highways (indicated in yellow) on the pre-storm and post storms.
+To ensure that Highways light intensities that are unrelated to the storm did not impact my analysis, I created a buffer to exclude any locations within 200 meters of all highways in the Houston area.
 
 ```{r}
+#| code-fold: true
 
 # Pre-storm map with 200m highway buffer 
-HW_pre<- tm_shape(pre_storm) +
-  tm_raster(col.scale = tm_scale_continuous_log1p(values = c("black", "white")),
-            col.legend = tm_legend(show = FALSE)) +
-tm_shape(highways_buffer) +
-  tm_polygons(fill = "#ffee02",col = NULL) +
-tm_title("Pre-storm: 02-07-2021")
+HW_pre <- tm_shape(pre_storm) +
+  tm_raster(col.scale = tm_scale_continuous_log1p(values = c("#000814", "#003566", "#48cae4", "#ffffff")),
+            col.legend = tm_legend(title = "Night light intensity")) +
+  tm_shape(highways_buffer) +
+  tm_polygons(fill = "#e9f6ff", col = NULL) +
+  tm_title("Pre-storm: 02-07-2021")  +
+  tm_scalebar(position = c("left", "bottom")) +
+  tm_compass(color.dark = "white", text.color = "white")
 
 # Post-storm map with 200m highway buffer 
 HW_post<-tm_shape(post_storm) +
-  tm_raster(col.scale = tm_scale_continuous_log1p(values = c("black", "white")),
-            col.legend = tm_legend(show = FALSE)) +
+  tm_raster(col.scale = tm_scale_continuous_log1p(values = c("#000814", "#003566", "#48cae4", "#ffffff")),
+            col.legend = tm_legend(title = "Night light intensity")) +
 tm_shape(highways_buffer) +
-  tm_polygons(fill = "#ffee02",col = NULL) +
-tm_title("Post-storm: 02-16-2021")
+  tm_polygons(fill = "#e9f6ff",col = NULL) +
+tm_title("Post-storm: 02-16-2021") +
+  tm_scalebar(position = c("left", "bottom")) +
+  tm_compass(color.dark = "white", text.color = "white")
 
-tmap_arrange(HW_pre, HW_post, ncol = 1)
-
+tmap_arrange(HW_pre, HW_post, ncol = 2)
 ```
+
+I highlighted highways in white on both maps so I could use them as a fixed reference point to see how much of Houston went dark.
 
 ## Identify the number of homes likely impacted by blackouts
 
-Identify homes that overlap with areas that experienced blackouts.
+To find out how many homes were plunged into darkness, I identified every house that fell within the blackout area. A dark pixel tells me the lights went out; a house inside that pixel tells me people were most likley was affected.
 
 ```{r}
+#| code-fold: true
+#| message: false
+#| warning: false
 # Check CRS
 st_crs(buildings)
 
@@ -245,28 +273,28 @@ homes_impacted <- st_filter(homes, blackout_no_highways)
 
 ```
 
-Based on my analysis, More than 157,000 homes in Houston that lost power.
+Based on my analysis, more than 157,000 homes in Houston lost power. This is likely under estimated, since satellite data can miss short outages and I excluded areas near highways.
 
-The University of Houston, Hobby school of Public Affairs group of investigators and researches put published their findings that was conducted an online survey of residents 18 and older called "[The Effects of the Winter Storm of 2021 in Harris County".](https://www.uh.edu/hobby/winter2021/harriswinter.pdf)
+The University of Houston, Hobby School of Public Affairs group of investigators and researchers published their findings from an online survey they conducted of residents 18 and older called "The Effects of the Winter Storm of 2021 in Harris County."
 
-In their published findings they identified One-quarter (26%) of those Harris County residents who lost power left their home. local relative’s home (52%) followed by a local friend’s home (18%) and a local hotel or motel (14%). Only 2% went out of state or abroad to escape the adverse conditions.
+In their published findings, they identified that one-quarter (26%) of those Harris County residents who lost power left their home. They went to a local relative's home (52%), followed by a local friend's home (18%) and a local hotel or motel (14%). Only 2% went out of state or abroad to escape the adverse conditions.
 
-Most of Harris County residents lost electrical power at some point during the winter storm, that is significantly higher than that found in the other counties within the Texas electrical grid. This survey was very well thought out as it even included how residents feel about policies that could help for future events: alternative energy sources, upgrading/"winterizing" current infastructure, and keeping energy companies responsible for their actions.
+Most Harris County residents lost electrical power at some point during the winter storm, which is significantly higher than that found in the other counties within the Texas electrical grid. This survey was very well thought out, as it even included how residents feel about policies that could help for future events: alternative energy sources, upgrading/"winterizing" current infrastructure, and keeping energy companies responsible for their actions.
 
-# Reflection
 
-## Reflection & Limitations
+# Final Reflection
 
-The data provides useful insight for this analysis and highlights issues that could continue to arise more frequently due to climate change. Comparing night light intensities before and after the first two storms is very informative and easy for the general public to understand. However, satellite data can only tell us where the lights went out, not who was affected or what they experienced.
+The data provides useful insight for this analysis and highlights issues that could continue to arise more frequently due to climate change. Comparing night light intensities before and after the first two storms is very informative and easy for the general public to understand. However, satellite data can only tell me where the lights went out, not who was affected or what they experienced.
 
-This is why doing research in collaboration with the local community is so important. On-the-ground insight is crucial, and without it we could leave out important conversations. Surveys like the one above are a great example of this: they show not only who lost power, but also what residents want to see happen to better prepare for future events.
+This is why doing research in collaboration with the local community is so important. On-the-ground insight is crucial, and without it anyone could leave out important conversations. Surveys like the one above are a great example of this: they show not only who lost power, but also what residents want to see happen to better prepare for future events.
 
-There are also several limitations to our analysis:
+# Limitations
 
-1.  We used GeoPackages that included subsets of roads and buildings only for the Houston area. A more comprehensive analysis of the entire state of Texas could provide a more accurate idea of the extent of damage caused by concurrent storms.
-2.  Cloud coverage: Due to cloud coverage, we could not compare how the intensity changed in between the two dates. It would be informative to see how they were able to restore power to the communities.
-3.  Excluding highways: When ignoring highways to minimize falsely identifying areas with reduced traffic, there is a possibility of homes being unaccounted for.
-4.  Boundary lines: With geospatial data, the boundary lines could cause potential bias due to how they were chosen and their irregular shapes.
+I used GeoPackages that included subsets of roads and buildings only for the Houston area. A more comprehensive analysis of the entire state of Texas could provide a more accurate idea of the extent of damage caused by concurrent storms.
+
+Cloud coverage: Due to cloud coverage, I could not compare how the intensity changed in between the two dates. It would be informative to see how they were able to restore power to the communities.
+Excluding highways: When I ignored highways to minimize falsely identifying areas with reduced traffic, there is a possibility of homes being unaccounted for.
+Boundary lines: With geospatial data, the boundary lines could cause potential bias due to how they were chosen and their irregular shapes.
 
 # References
 
@@ -278,8 +306,12 @@ Lee, C.-C., Maron, M., & Mostafavi, A. (2022). Community-scale big data reveals 
 
 *The effects of the winter storm of 2021 in Harris County*. (n.d.). Retrieved December 2, 2026, from <https://www.uh.edu/hobby/winter2021/harriswinter.pdf>
 
+
+# Github 
+The repository containing all of the code and data for this analysis can be found here: https://github.com/Karlavramos/texas_extreme_winter
+
 # Acknowledgements
 
-This code is based on exercises from **Annie Adams** for EDS-223: Geospatial Analysis & Remote Sensing.
+This code is based on exercises from Annie Adams for EDS-223: Geospatial Analysis & Remote Sensing.
 
 The scientists and data teams who make this data available, the first responders who worked through dangerous conditions during the storms, and the community members and organizations who worked to make sure their neighbors were taken care of. This analysis would not be possible without their work.

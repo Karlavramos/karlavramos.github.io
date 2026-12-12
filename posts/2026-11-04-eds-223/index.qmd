@@ -16,7 +16,7 @@ draft: false #post on website
 **Purpose:** 
 In February 2021, a winter storm brought historically low temperatures, snow, and ice to many states in the continental US. Texas felt the impact with greater force as the storm overtook the entire state. Texas power-generating plant operators used rolling blackouts to mitigate the collapse of the power grid. At the peak of the power grid issues, millions of Texans were left in the dark, cold, and lacking vital resources. The storm was the catalyst for bursting water pipes, impacts on many wildlife species, and storm-related injuries.
 
-In this analysis, I use remotely sensed night lights data from the Visible Infrared Imaging Radiometer Suite (VIIRS) to map changes in night light intensity before and after the storm and identify areas that lost power. To estimate how many homes were affected, I combine these results with building and road data from OpenStreetMap.
+In this analysis, I use remotely sensed night lights data from the Visible Infrared Imaging Radiometer Suite (VIIRS) to map changes in night light intensity before and after the storm and identified areas that lost power. To estimate how many homes were affected, I combine these results with building and road data from OpenStreetMap.
 
 This analysis offers a data-driven look at where the blackouts hit and how widespread they were.
 
@@ -56,6 +56,7 @@ I obtained vector data for buildings from OpenStreetMap, downloaded from Geofabr
 ```{r}
 #| message: false
 #| warning: false
+#| ouput : false
 library(sf)          # vector handling
 library(terra)       # raster handling
 library(tidyverse)
@@ -77,6 +78,9 @@ Below is a SQL query argument when reading in roads geopackage:
 Below is a SQL query argument when reading in buildings geopackage: `"SELECT * FROM gis_osm_buildings_a_free_1 WHERE (type IS NULL AND name IS NULL)`
 
 ```{r}
+#| message: false
+#| warning: false
+#| ouput : false
 # NASA VIIRS data from 2021-02-07.
 h08v05_0207<- rast(here::here('posts/2026-11-04-eds-223/data/VNP46A1/VNP46A1.A2021038.h08v05.001.2021039064328.tif')) #tile h08v05
 h08v06_0207<- rast(here::here('posts/2026-11-04-eds-223/data/VNP46A1/VNP46A1.A2021038.h08v06.001.2021039064329.tif')) #tile h08v06
@@ -97,6 +101,7 @@ Checking the [Coordinate Reference System (CRS)](https://spatialreference.org/) 
 
 ```{r}
 #| code-fold: true
+#| ouput : false
 
 cat("=== Tile 05 02/07/2021 ===\n")
 cat("Resolution:", res(h08v05_0207), "\n")
@@ -290,11 +295,10 @@ This is why doing research in collaboration with the local community is so impor
 
 # Limitations
 
-I used GeoPackages that included subsets of roads and buildings only for the Houston area. A more comprehensive analysis of the entire state of Texas could provide a more accurate idea of the extent of damage caused by concurrent storms.
-
-Cloud coverage: Due to cloud coverage, I could not compare how the intensity changed in between the two dates. It would be informative to see how they were able to restore power to the communities.
-Excluding highways: When I ignored highways to minimize falsely identifying areas with reduced traffic, there is a possibility of homes being unaccounted for.
-Boundary lines: With geospatial data, the boundary lines could cause potential bias due to how they were chosen and their irregular shapes.
+- I used GeoPackages that included subsets of roads and buildings only for the Houston area. A more comprehensive analysis of the entire state of Texas could provide a more accurate idea of the extent of damage caused by concurrent storms.
+- Due to cloud coverage, I could not compare how the intensity changed in between the two dates. It would be informative to see how they were able to restore power to the communities.
+- Excluding highways: When I ignored highways to minimize falsely identifying areas with reduced traffic, there is a possibility of homes being unaccounted for.
+- Boundary lines: With geospatial data, the boundary lines could cause potential bias due to how they were chosen and their irregular shapes.
 
 # References
 
@@ -312,6 +316,6 @@ The repository containing all of the code and data for this analysis can be foun
 
 # Acknowledgements
 
-This code is based on exercises from Annie Adams for EDS-223: Geospatial Analysis & Remote Sensing.
+This code is based on exercises for EDS-223: Geospatial Analysis & Remote Sensing.
 
 The scientists and data teams who make this data available, the first responders who worked through dangerous conditions during the storms, and the community members and organizations who worked to make sure their neighbors were taken care of. This analysis would not be possible without their work.
